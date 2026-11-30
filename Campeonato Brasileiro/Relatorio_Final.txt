@@ -1,0 +1,50 @@
+================================================================================
+RELATORIO FINAL - SUMULAS DO CAMPEONATO BRASILEIRO SERIE A 2026
+================================================================================
+Data/Hora da Execucao : 30/11/2026 (fuso -03:00)
+Fonte Oficial         : Confederacao Brasileira de Futebol (CBF)
+URL Base Competicao   : https://www.cbf.com.br/futebol-brasileiro/tabelas/campeonato-brasileiro/serie-a/2026
+ID Competicao CBF     : 1260611
+Pasta de Destino      : Campeonato Brasileiro
+
+1. RESUMO QUANTITATIVO
+--------------------------------------------------------------------------------
+1. Quantidade total de rodadas identificadas    : 38 (Rodadas 01 a 37 realizadas; Rodada 38 agendada)
+2. Quantidade total de partidas identificadas   : 380 (370 realizadas; 10 agendadas/nao realizadas)
+3. Quantidade de sumulas encontradas            : 370
+4. Quantidade de PDFs baixados com sucesso      : 370
+5. Partidas realizadas sem sumula (falhas)      : 0
+   Partidas ainda nao realizadas (sem sumula)   : 10 (todas na Rodada 38, em 02/12/2026)
+6. Arquivos que apresentaram problemas          : 0
+7. Percentual de conclusao (jogos realizados)   : 100,00% (370/370)
+   Percentual sobre total da temporada (380)    : 97.37% (370/380)
+8. Localizacao da pasta com os documentos       : Campeonato Brasileiro
+
+2. VALIDACAO DE INTEGRIDADE E DUPLICIDADE
+--------------------------------------------------------------------------------
+- PDFs presentes no disco                       : 370
+- Hashes SHA-256 unicos                         : 370 (0 arquivos duplicados)
+- Tamanho dos arquivos (min / max)              : 43316 / 51120 bytes
+- Arquivos corrompidos ou incompletos           : 0
+- Validacao interna de conteudo (times no PDF)  : 370/370 confirmados (0 divergencias)
+- Segunda verificacao da Rodada 38 (API CBF)    : 10 partidas, 0 documentos publicados
+
+3. PARTIDAS AINDA NAO REALIZADAS (AGUARDANDO REALIZACAO EM 02/12/2026)
+--------------------------------------------------------------------------------
+- Rodada 38 | 02/12/2026 21:30 | Flamengo x Chapecoense | Maracanã - Rio de Janeiro - RJ | ID CBF: 832261
+- Rodada 38 | 02/12/2026 21:30 | Vasco da Gama Saf x Vitória | São Januário - Rio de Janeiro - RJ | ID CBF: 832262
+- Rodada 38 | 02/12/2026 21:30 | Santos FC x Botafogo | Vila Belmiro - Santos - SP | ID CBF: 832263
+- Rodada 38 | 02/12/2026 21:30 | Palmeiras x Coritiba SAF | Nubank Parque  - Sao Paulo - SP | ID CBF: 832264
+- Rodada 38 | 02/12/2026 21:30 | Red Bull Bragantino x Fluminense | Cícero de Souza Marques - Braganca Paulista - SP | ID CBF: 832265
+- Rodada 38 | 02/12/2026 21:30 | Cruzeiro x Internacional | Mineirão - Belo Horizonte - MG | ID CBF: 832266
+- Rodada 38 | 02/12/2026 21:30 | Grêmio x Mirassol | Arena do Grêmio - Porto Alegre - RS | ID CBF: 832267
+- Rodada 38 | 02/12/2026 21:30 | Athletico Paranaense x São Paulo | Arena da Baixada - Curitiba - PR | ID CBF: 832268
+- Rodada 38 | 02/12/2026 21:30 | Bahia x Atlético Mineiro | Arena Fonte Nova - Salvador - BA | ID CBF: 832269
+- Rodada 38 | 02/12/2026 21:30 | Remo x Corinthians | Mangueirão - Belem - PA | ID CBF: 832270
+
+4. CONTROLE COMPLETO
+--------------------------------------------------------------------------------
+O controle detalhado de todas as 380 partidas (com rodada, data, mandante,
+visitante, status, caminho do arquivo, SHA-256, fonte de origem e observacoes)
+esta salvo em: Campeonato Brasileiro\Controle_Completude.csv
+================================================================================

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brasileirão Série A 2026 — Dashboard Disciplinar</title>
+  <link rel="stylesheet" href="/styles.css?v=20261130-3">
+  <script src="/vendor/chart.umd.min.js" defer></script>
+  <script src="/app.js?v=20261130-3" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <span class="card-chip card-chip--yellow"></span>
+          <span class="card-chip card-chip--red"></span>
+        </div>
+        <div>
+          <div class="brand-eyebrow">CAMPEONATO BRASILEIRO SÉRIE A · TEMPORADA 2026</div>
+          <h1 class="brand-title">Painel Disciplinar das Súmulas Oficiais</h1>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnAudit" class="btn btn-ghost" type="button" title="Ver auditoria e status da base oficial">
+          Auditoria da Base
+        </button>
+        <button id="btnExportCsv" class="btn btn-primary" type="button" title="Exportar registros filtrados em CSV">
+          Exportar CSV
+        </button>
+      </div>
+    </div>
+    <div class="status-strip">
+      <div class="container status-strip-inner">
+        <span id="metaCoverage" class="status-pill">Carregando base oficial...</span>
+        <span id="metaSync" class="status-note">Fonte exclusiva: Súmulas Oficiais CBF (PDF)</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Filtros -->
+    <section class="panel filters-panel" aria-label="Filtros do dashboard">
+      <div class="panel-header-compact">
+        <div class="panel-title-group">
+          <h2>Filtros Analíticos</h2>
+          <span id="activeFilterCount" class="badge-muted">Visão geral da competição</span>
+        </div>
+        <button id="btnResetFilters" class="btn btn-ghost btn-sm" type="button">Limpar filtros</button>
+      </div>
+
+      <div class="filters-grid">
+        <div class="field">
+          <label for="filterTeam">Equipe</label>
+          <select id="filterTeam" autocomplete="off">
+            <option value="ALL">Todas as equipes (20)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filterCategory">Tipo de pessoa</label>
+          <select id="filterCategory" autocomplete="off">
+            <option value="ALL">Todos (Jogadores e Comissão)</option>
+            <option value="Jogador">Somente Jogadores</option>
+            <option value="Comissão Técnica">Somente Comissão Técnica</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filterCardType">Tipo de cartão</label>
+          <select id="filterCardType" autocomplete="off">
+            <option value="ALL">Todos os cartões</option>
+            <option value="Amarelo">Cartão Amarelo</option>
+            <option value="Vermelho">Cartão Vermelho (Todos)</option>
+            <option value="Vermelho Direto">Vermelho Direto</option>
+            <option value="2º Cartão Amarelo">Vermelho por 2º Amarelo</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filterRound">Rodada</label>
+          <select id="filterRound" autocomplete="off">
+            <option value="ALL">Todas as rodadas (01–37 realizadas)</option>
+          </select>
+        </div>
+
+        <div class="field field-search">
+          <label for="filterName">Pesquisa individual por nome</label>
+          <input id="filterName" type="search" placeholder="Ex.: Hulk, Abel, Neymar, Dorival..." autocomplete="off">
+        </div>
+      </div>
+
+      <div id="round38Notice" class="inline-notice hidden" role="status"></div>
+    </section>
+
+    <!-- KPIs -->
+    <section class="kpi-grid" aria-label="Indicadores principais">
+      <article class="kpi-card kpi-card--yellow">
+        <div class="kpi-top">
+          <span class="kpi-label">Total de Cartões Amarelos</span>
+          <span class="kpi-icon kpi-icon--yellow" aria-hidden="true"></span>
+        </div>
+        <div id="kpiYellow" class="kpi-value">—</div>
+        <div id="kpiYellowSub" class="kpi-sub">—</div>
+      </article>
+
+      <article class="kpi-card kpi-card--red">
+        <div class="kpi-top">
+          <span class="kpi-label">Total de Cartões Vermelhos</span>
+          <span class="kpi-icon kpi-icon--red" aria-hidden="true"></span>
+        </div>
+        <div id="kpiRed" class="kpi-value">—</div>
+        <div id="kpiRedSub" class="kpi-sub">—</div>
+      </article>
+
+      <article class="kpi-card kpi-card--emerald">
+        <div class="kpi-top">
+          <span class="kpi-label">Pessoas Advertidas</span>
+          <span class="kpi-badge-pitch" aria-hidden="true">ID</span>
+        </div>
+        <div id="kpiPeople" class="kpi-value">—</div>
+        <div id="kpiPeopleSub" class="kpi-sub">—</div>
+      </article>
+
+      <article class="kpi-card kpi-card--slate">
+        <div class="kpi-top">
+          <span class="kpi-label">Equipe com Mais Cartões</span>
+          <span class="kpi-badge-slate" aria-hidden="true">TOP</span>
+        </div>
+        <div id="kpiTopTeam" class="kpi-value kpi-value--team">—</div>
+        <div id="kpiTopTeamSub" class="kpi-sub">—</div>
+      </article>
+    </section>
+
+    <!-- Layout Principal em 2 Colunas (otimizado para Live) -->
+    <section class="two-col-grid" aria-label="Tabelas principais em duas colunas">
+      <!-- Coluna Esquerda: Ranking por Clube (formato Excel) -->
+      <article class="panel table-panel" aria-label="Ranking por clube">
+        <div class="panel-header table-header">
+          <div>
+            <h3>Ranking por Clube</h3>
+            <p class="panel-subtitle">Separado por Jogadores e Comissão Técnica · Clique no clube para filtrar</p>
+          </div>
+          <span id="clubRankingCount" class="badge-muted">20 clubes</span>
+        </div>
+
+        <div class="table-scroll">
+          <table class="ranking-table club-table">
+            <thead>
+              <tr class="group-header-row">
+                <th class="col-rank" rowspan="2">#</th>
+                <th class="col-club" rowspan="2">
+                  <button class="sort-btn club-sort-btn" data-club-sort="equipe" type="button">
+                    Clube <span class="sort-ind" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th class="group-th group-th--players" colspan="2">JOGADORES</th>
+                <th class="group-th group-th--staff" colspan="2">COMISSÃO</th>
+                <th class="num col-total" rowspan="2">
+                  <button class="sort-btn sort-btn--num club-sort-btn is-active" data-club-sort="total" type="button">
+                    Total <span class="sort-ind" aria-hidden="true">↓</span>
+                  </button>
+                </th>
+              </tr>
+              <tr class="sub-header-row">
+                <th class="num sub-th sub-th--yellow">
+                  <button class="sort-btn sort-btn--num club-sort-btn" data-club-sort="jog_amarelo" type="button">
+                    Amarelo <span class="sort-ind" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th class="num sub-th sub-th--red">
+                  <button class="sort-btn sort-btn--num club-sort-btn" data-club-sort="jog_vermelho" type="button">
+                    Vermelho <span class="sort-ind" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th class="num sub-th sub-th--yellow">
+                  <button class="sort-btn sort-btn--num club-sort-btn" data-club-sort="com_amarelo" type="button">
+                    Amarelo <span class="sort-ind" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th class="num sub-th sub-th--red">
+                  <button class="sort-btn sort-btn--num club-sort-btn" data-club-sort="com_vermelho" type="button">
+                    Vermelho <span class="sort-ind" aria-hidden="true"></span>
+                  </button>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="clubRankingBody">
+              <tr><td colspan="7" class="empty-cell">Carregando clubes...</td></tr>
+            </tbody>
+            <tfoot id="clubRankingFoot"></tfoot>
+          </table>
+        </div>
+      </article>
+
+      <!-- Coluna Direita: Ranking Individual -->
+      <article class="panel table-panel" aria-label="Ranking individual">
+        <div class="panel-header table-header">
+          <div>
+            <h3>Ranking Individual de Advertências</h3>
+            <p class="panel-subtitle">Clique em qualquer pessoa para abrir o histórico das súmulas</p>
+          </div>
+          <div class="table-meta-controls">
+            <span id="rankingCount" class="badge-muted">0 pessoas</span>
+            <label class="page-size-label">
+              Exibir
+              <select id="pageSizeSelect" autocomplete="off">
+                <option value="15" selected>15</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+                <option value="ALL">Todos</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="ranking-table individual-table">
+            <thead>
+              <tr>
+                <th class="col-rank">#</th>
+                <th>
+                  <button class="sort-btn" data-sort="nome" type="button">
+                    Nome Completo <span class="sort-ind" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th>
+                  <button class="sort-btn" data-sort="equipe" type="button">
+                    Equipe <span class="sort-ind" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th>Categoria</th>
+                <th class="num">
+                  <button class="sort-btn sort-btn--num" data-sort="amarelos" type="button">
+                    A <span class="sort-ind" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th class="num">
+                  <button class="sort-btn sort-btn--num" data-sort="vermelhos" type="button">
+                    V <span class="sort-ind" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th class="num">
+                  <button class="sort-btn sort-btn--num is-active" data-sort="total" type="button">
+                    Total <span class="sort-ind" aria-hidden="true">↓</span>
+                  </button>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="rankingBody">
+              <tr><td colspan="7" class="empty-cell">Carregando dados...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination-bar" id="paginationBar">
+          <span id="paginationInfo" class="pagination-info">—</span>
+          <div class="pagination-btns">
+            <button id="btnPrevPage" class="btn btn-ghost btn-sm" type="button">Anterior</button>
+            <button id="btnNextPage" class="btn btn-ghost btn-sm" type="button">Próxima</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Gráficos em 2 Colunas -->
+    <section class="charts-grid" aria-label="Gráficos estatísticos em duas colunas">
+      <article class="panel chart-panel">
+        <div class="panel-header">
+          <div>
+            <h3>Cartões por Equipe</h3>
+            <p class="panel-subtitle">Amarelos, vermelhos diretos e expulsões por 2º amarelo</p>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartByTeam"></canvas>
+        </div>
+      </article>
+
+      <article class="panel chart-panel">
+        <div class="panel-header">
+          <div>
+            <h3>Ranking das Equipes Mais Advertidas</h3>
+            <p class="panel-subtitle">Top 10 equipes por volume total de cartões no recorte</p>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartTeamRanking"></canvas>
+        </div>
+      </article>
+
+      <article class="panel chart-panel">
+        <div class="panel-header">
+          <div>
+            <h3>Amarelos vs Vermelhos</h3>
+            <p class="panel-subtitle">Proporção entre advertências e expulsões (direto vs 2º amarelo)</p>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartYellowVsRed"></canvas>
+        </div>
+      </article>
+
+      <article class="panel chart-panel">
+        <div class="panel-header">
+          <div>
+            <h3>Evolução dos Cartões por Rodada</h3>
+            <p class="panel-subtitle">Rodadas 01 a 37 (Rodada 38 agendada para 02/12/2026)</p>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartByRound"></canvas>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Campeonato Brasileiro Série A 2026 · Súmulas oficiais da CBF</span>
+      <span>Metodologia oficial: Manual de Competições CBF 2026 (item 2.5.1, incisos I e III) e REC 2026 (Art. 15) — expulsão por 2º amarelo computa apenas 1 cartão vermelho</span>
+    </div>
+  </footer>
+
+  <!-- Modal de Detalhamento da Pessoa -->
+  <div id="personModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalPersonName">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div id="modalPersonCategory" class="modal-eyebrow">—</div>
+          <h2 id="modalPersonName" class="modal-title">—</h2>
+          <div id="modalPersonTeam" class="modal-subtitle">—</div>
+        </div>
+        <button id="btnCloseModal" class="btn-icon" type="button" aria-label="Fechar detalhamento">✕</button>
+      </div>
+
+      <div class="modal-kpis">
+        <div class="modal-kpi">
+          <span class="modal-kpi-label">Amarelos</span>
+          <strong id="modalYellows" class="text-yellow">0</strong>
+        </div>
+        <div class="modal-kpi">
+          <span class="modal-kpi-label">Vermelho Direto</span>
+          <strong id="modalRedDirect" class="text-red">0</strong>
+        </div>
+        <div class="modal-kpi">
+          <span class="modal-kpi-label">2º Amarelo (Exp.)</span>
+          <strong id="modalRedSecond" class="text-orange">0</strong>
+        </div>
+        <div class="modal-kpi">
+          <span class="modal-kpi-label">Total de Registros</span>
+          <strong id="modalTotal">0</strong>
+        </div>
+      </div>
+
+      <div id="modalFilterScopeRow" class="modal-scope-bar hidden">
+        <span id="modalScopeText" class="modal-scope-text"></span>
+        <button id="btnToggleFullHistory" class="btn btn-ghost btn-sm" type="button">Ver temporada completa</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="modalCardsList" class="events-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Auditoria e Validação -->
+  <div id="auditModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auditTitle">
+    <div class="modal-card modal-card--narrow">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">INTEGRIDADE E VALIDAÇÃO DA BASE</div>
+          <h2 id="auditTitle" class="modal-title">Auditoria das Súmulas 2026</h2>
+        </div>
+        <button id="btnCloseAudit" class="btn-icon" type="button" aria-label="Fechar auditoria">✕</button>
+      </div>
+      <div class="modal-body" id="auditBody">
+        Carregando...
+      </div>
+    </div>
+  </div>
+</body>
+</html>

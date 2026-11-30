@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Local logs, credentials and Wrangler state
+*.log
+.env*
+!.env.example
+.dev.vars
+.wrangler/
+
+# Node / deployment build output
+node_modules/
+dashboard/dist/
+
+# Editor and operating system files
+.DS_Store
+Thumbs.db
+.vscode/

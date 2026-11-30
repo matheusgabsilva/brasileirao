@@ -1,0 +1,14 @@
+{
+  "name": "brasileirao-dashboard",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build:worker": "python scripts/build_worker.py",
+    "dev": "npm run build:worker && wrangler dev",
+    "deploy": "npm run build:worker && wrangler deploy",
+    "deploy:dry-run": "npm run build:worker && wrangler deploy --dry-run"
+  },
+  "devDependencies": {
+    "wrangler": "4.169.1"
+  }
+}

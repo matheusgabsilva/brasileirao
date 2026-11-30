@@ -1,0 +1,16 @@
+[Unit]
+Description=Dashboard Disciplinar - Brasileirao Serie A 2026
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/opt/brasileirao/dashboard
+ExecStart=/usr/bin/python3 /opt/brasileirao/dashboard/server.py --host 127.0.0.1 --port 8080
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
