@@ -3,6 +3,14 @@
   "name": "brasileirao-dashboard",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-30",
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    }
+  },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
